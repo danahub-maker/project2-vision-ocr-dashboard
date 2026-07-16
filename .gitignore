@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+
+# Antigravity/Gemini internals
+.gemini/
+.agents/
+.system_generated/
+tasks/
+task-*.log
+
+# Windows temp
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

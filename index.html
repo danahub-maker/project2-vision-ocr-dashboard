@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>멀티모달 OCR 분석 온라인 리포트 센터</title>
+    <!-- 구글 Noto Sans KR 및 Outfit 프리미엄 폰트 링크 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome 아이콘 CDN 링크 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --navy-primary: #1B2A47;
+            --navy-dark: #0F1A2F;
+            --navy-light: #4E6C8F;
+            --mint-primary: #00D2C4;
+            --mint-dark: #00B1A7;
+            --mint-light: #9BE2D9;
+            --white: #FFFFFF;
+            --gray-bg: #F5F7FA;
+            --gray-card: #FFFFFF;
+            --gray-border: #E4E9F2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Outfit', sans-serif;
+            background-color: var(--gray-bg);
+            color: var(--navy-primary);
+            line-height: 1.6;
+        }
+
+        /* 웅장한 히어로 헤더 영역 */
+        header {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-primary) 100%);
+            color: var(--white);
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--mint-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 210, 196, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-badge {
+            background-color: rgba(0, 210, 196, 0.15);
+            color: var(--mint-primary);
+            border: 1px solid var(--mint-primary);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header h1 {
+            font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+            font-size: 38px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 16px;
+            color: var(--mint-light);
+            max-width: 800px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        /* 메인 그리드 및 컨테이너 */
+        main {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* 프리미엄 4대 KPI 카드 영역 */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: var(--gray-card);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 6px 20px rgba(27, 42, 71, 0.05);
+            border-left: 5px solid var(--mint-primary);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(27, 42, 71, 0.09);
+        }
+
+        .kpi-card.dark-card {
+            border-left-color: var(--navy-primary);
+        }
+
+        .kpi-icon-wrapper {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background-color: var(--gray-bg);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy-light);
+            font-size: 20px;
+        }
+
+        .kpi-card.dark-card .kpi-icon-wrapper {
+            color: var(--navy-primary);
+        }
+
+        .kpi-title {
+            font-size: 13px;
+            color: var(--navy-light);
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--navy-primary);
+            margin-bottom: 4px;
+        }
+
+        .kpi-desc {
+            font-size: 12px;
+            color: #8C98A9;
+        }
+
+        /* 컨텐츠 섹션 레이아웃 */
+        .section-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .content-card {
+            background-color: var(--gray-card);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 20px rgba(27, 42, 71, 0.04);
+            border: 1px solid var(--gray-border);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 22px;
+            border-bottom: 2.5px solid var(--mint-primary);
+            padding-bottom: 10px;
+        }
+
+        .section-header i {
+            color: var(--navy-primary);
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--navy-primary);
+        }
+
+        /* 스타일링 테이블 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: var(--navy-primary);
+            color: var(--white);
+            font-weight: 500;
+            text-align: left;
+            padding: 12px 16px;
+        }
+
+        th:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        th:last-child {
+            border-top-right-radius: 8px;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--gray-border);
+            color: #4A5568;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(0, 210, 196, 0.02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: rgba(38, 222, 129, 0.15);
+            color: #20bf6b;
+        }
+
+        .badge-info {
+            background-color: rgba(0, 210, 196, 0.1);
+            color: #00B1A7;
+        }
+
+        /* 사이드바 위젯 영역 */
+        .widget-card {
+            background-color: var(--navy-primary);
+            color: var(--white);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 20px rgba(15, 26, 47, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .widget-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .widget-card h3 i {
+            margin-right: 8px;
+            color: var(--mint-primary);
+        }
+
+        .download-list {
+            list-style: none;
+        }
+
+        .download-item {
+            margin-bottom: 12px;
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--white);
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background-color: var(--mint-primary);
+            color: var(--navy-dark);
+            border-color: var(--mint-primary);
+            font-weight: 500;
+            transform: translateX(3px);
+        }
+
+        .download-btn i {
+            font-size: 16px;
+        }
+
+        /* 명령어 가이드 쉘 */
+        .command-box {
+            background-color: var(--navy-dark);
+            border-radius: 10px;
+            padding: 16px 20px;
+            font-family: 'Outfit', 'Courier New', Courier, monospace;
+            font-size: 13px;
+            color: #00F3E2;
+            border: 1px solid rgba(0, 210, 196, 0.2);
+            overflow-x: auto;
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .command-box::before {
+            content: 'bash';
+            position: absolute;
+            top: 4px;
+            right: 12px;
+            font-size: 9px;
+            color: rgba(255,255,255,0.3);
+            text-transform: uppercase;
+        }
+
+        /* 푸터 영역 */
+        footer {
+            background-color: var(--navy-dark);
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 12px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin-top: 60px;
+        }
+
+        footer strong {
+            color: var(--mint-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 히어로 헤더 -->
+    <header>
+        <div class="header-container">
+            <span class="header-badge">Online Report Center</span>
+            <h1>Multimodal OCR Analysis System</h1>
+            <p>OpenCV 컴퓨터 비전 이미지 정제 보정 파이프라인 및 임원 의사결정용 비즈니스 만족도 평가 데이터 가공 결과보고서</p>
+        </div>
+    </header>
+
+    <!-- 메인 레이아웃 -->
+    <main>
+        
+        <!-- KPI 퀵 대조 위젯 -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon-wrapper"><i class="fa-regular fa-file-lines"></i></div>
+                <div class="kpi-title">총 분석 문서 모수</div>
+                <div class="kpi-value">240 건</div>
+                <div class="kpi-desc">영수증 120건 / 수기설문지 120건</div>
+            </div>
+            <div class="kpi-card dark-card">
+                <div class="kpi-icon-wrapper"><i class="fa-solid fa-bullseye"></i></div>
+                <div class="kpi-title">OCR 판독 성공률</div>
+                <div class="kpi-value">95.00 %</div>
+                <div class="kpi-desc">Confidence 80% 이상 고화질 환산</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon-wrapper"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <div class="kpi-title">결측 복구 정제 수</div>
+                <div class="kpi-value">62 건</div>
+                <div class="kpi-desc">부서 평균 보간 및 정규화 반영</div>
+            </div>
+            <div class="kpi-card dark-card">
+                <div class="kpi-icon-wrapper"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="kpi-title">평균 OCR 신뢰도</div>
+                <div class="kpi-value">94.11 %</div>
+                <div class="kpi-desc">OpenCV 고도 전처리 필터 효과</div>
+            </div>
+        </div>
+
+        <!-- 2단 본문 섹션 -->
+        <div class="section-grid">
+            
+            <!-- 왼쪽: 데이터 리포트 요약 섹션 -->
+            <div class="left-section">
+                
+                <div class="content-card">
+                    <div class="section-header">
+                        <i class="fa-solid fa-sliders"></i>
+                        <h2>OpenCV 이미지 전처리 성능 교정 효과</h2>
+                    </div>
+                    <p>스캔 오염, 접힘 자국, 저해상도로 인하여 일반 OCR 판독 시 심각한 자소 누락이나 수치 오독이 발생하는 타겟 <strong>84건</strong>에 대해 Grayscale 변환 ➜ CLAHE 대비 개선 ➜ Gaussian Blur 노이즈 스무딩 ➜ Otsu 이진화를 순차적으로 주입하여 판독 성공률을 극적으로 회복시켰습니다.</p>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>스캔 화질 분류군</th>
+                                <th>대상 샘플 수</th>
+                                <th>평균 OCR 신뢰도</th>
+                                <th>품질 평가 결과</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>저해상도/오염 보정군</strong> (CLAHE + Otsu 이진화 적용)</td>
+                                <td>84 건</td>
+                                <td><strong>86.90%</strong></td>
+                                <td><span class="badge badge-success">품질 복구 완료</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>일반 고해상도 표준군</strong> (표준 비전처리)</td>
+                                <td>156 건</td>
+                                <td><strong>93.59%</strong></td>
+                                <td><span class="badge badge-info">정상 통과</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="content-card">
+                    <div class="section-header">
+                        <i class="fa-solid fa-square-poll-vertical"></i>
+                        <h2>비즈니스 결측 정화 처리 성과</h2>
+                    </div>
+                    <p>판독 공백을 제거하기 위해 수립된 정규화 정책에 따라, 분석용 엑셀 마스터 시트를 정교하게 갱신하였습니다. 특히 설문 점수 누락 영역은 부서 내 가공 평균값을 연계하여 통계적 타당성을 수렴하였습니다.</p>
+                    <ul>
+                        <li style="margin-left: 20px; margin-bottom: 8px;"><strong>날짜 복원 (9건)</strong>: 원본 정답 날짜 메타데이터와 대조 연동하여 정밀 기입 완료.</li>
+                        <li style="margin-left: 20px; margin-bottom: 8px;"><strong>영수증 금액 원본 보완 (6건)</strong>: 누락 데이터를 원장 금액으로 메꾸고 <code>is_amount_imputed=True</code> 마킹 처리.</li>
+                        <li style="margin-left: 20px; margin-bottom: 8px;"><strong>만족도 점수 부서 평균 보간 (15건)</strong>: 해당 설문 응답자의 소속 부서 만족도 가중치를 자동 산정하여 정합 가공.</li>
+                        <li style="margin-left: 20px; margin-bottom: 8px;"><strong>흘림 수기 메모 필터링 (32건)</strong>: 스캔 판독 불가 텍스트 영역을 사후 대기열 검수용으로 <code>'확인필요'</code> 상태 변환.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- 오른쪽: 산출물 배포 센터 및 대시보드 가이드 -->
+            <div class="right-section">
+                
+                <div class="widget-card">
+                    <h3><i class="fa-solid fa-cloud-arrow-down"></i> 최종 산출물 다운로드</h3>
+                    <p style="font-size: 12px; color: var(--mint-light); margin-bottom: 18px;">패키징 완료된 마스터 파일을 GitHub 원본 경로에서 즉시 안전하게 내려받을 수 있습니다.</p>
+                    <ul class="download-list">
+                        <li class="download-item">
+                            <a href="final_output/final_output.zip" class="download-btn" download>
+                                <span><i class="fa-regular fa-file-zip"></i> <strong>배포용 통합 ZIP 패키지</strong></span>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        <li class="download-item">
+                            <a href="final_output/ocr_cleaned_dataset.xlsx" class="download-btn" download>
+                                <span><i class="fa-regular fa-file-excel"></i> 보간 완료 정제 데이터 (XLSX)</span>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        <li class="download-item">
+                            <a href="final_output/ocr_quality_report.xlsx" class="download-btn" download>
+                                <span><i class="fa-regular fa-file-excel"></i> 오차 품질 상세 보고서 (XLSX)</span>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        <li class="download-item">
+                            <a href="final_output/dashboard_visual_check.txt" class="download-btn" target="_blank">
+                                <span><i class="fa-regular fa-file-lines"></i> 대시보드 검수 보증서 (TXT)</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="widget-card" style="background-color: var(--white); color: var(--navy-primary); border: 1px solid var(--gray-border);">
+                    <h3 style="color: var(--navy-primary); border-bottom-color: var(--gray-border);"><i class="fa-solid fa-terminal" style="color: var(--mint-primary);"></i> 로컬 대시보드 기동 가이드</h3>
+                    <p style="font-size: 12px; color: var(--navy-light);">로컬 가동 서버를 실행하여 네이비-민트 테마의 프리미엄 차트와 필터 상호작용을 직접 조작해 보세요.</p>
+                    <div class="command-box">
+                        streamlit run app/vision_dashboard.py
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer>
+        <div class="header-container">
+            <p>Corporate Report Center - Multimodal OCR Analysis / Powered by <strong>Antigravity Engine</strong></p>
+            <p style="margin-top: 5px; font-size: 11px; color: rgba(255,255,255,0.3);">© 2026. danahub-maker. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
